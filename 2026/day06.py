@@ -36,10 +36,6 @@ while len(conxchop) > 1:
 
 # Part 2
 
-# The light with ID 1 goes at coordinates 47,30.
-# The light with ID 2 goes at coordinates 29,59.
-# The light with ID 3 goes at coordinates 56,35.
-
 import math as maths
 
 #build the outside frame of the grid
@@ -107,8 +103,65 @@ def fill_in_row(grid, conxdict, lev):
 
     return grid
 
-newgrid = copy.deepcopy(grid)
 
-for k in range(2,18):
-    newnewgrid = copy.deepcopy(newgrid)
-    newgrid = fill_in_row(newnewgrid, conxdict, k)
+
+def fill_grid(grid, conxdict):
+    for y in range(len(grid)):
+        for x in range(len(grid[0])):
+            if grid[y][x] == ".":
+                grid[y][x] = [key for key in conxdict if grid[y][x - 1] in conxdict[key] and grid[y-1][x] in conxdict[key] and key != grid[y-1][x-1]][0]
+    for line in grid:
+        print(line)
+    return grid
+
+newgrid = copy.deepcopy(grid)
+fill_grid(newgrid, conxdict)
+
+def find_lights_set(grid, lightset):
+    lights = {}
+    for y in range(len(grid)):
+        for x in range(len(grid[0])):
+            if grid[y][x] in lightset:
+                lights[int(grid[y][x])] = (x,y)
+    return lights
+
+mylights = find_lights_set(newgrid, {'1','2','3'})
+
+lights = {
+    1: (47,30),
+    2: (29,59),
+    3: (56,35)
+}
+
+# The light with ID 1 goes at coordinates 47,30.
+# The light with ID 2 goes at coordinates 29,59.
+# The light with ID 3 goes at coordinates 56,35.
+
+def find_light_diffs(lights):
+    from1to2 = (lights[1][0]-lights[2][0], lights[1][1]-lights[2][1])
+    from2to3 = (lights[2][0]-lights[3][0], lights[2][1]-lights[3][1])
+    from3to1 = (lights[3][0]-lights[1][0], lights[3][1]-lights[1][1])
+    return([from1to2,from2to3,from3to1])
+
+diffs = find_light_diffs(lights)
+mydiffs = find_light_diffs(mylights)
+
+orientedgrid = [['.']*gridsize for i in range(gridsize)]
+for y in range(len(newgrid)):
+    for x in range(len(newgrid[0])):
+        orientedgrid[y][x] = newgrid[y][-x] #try different combinations here until it looks the same
+
+orientedlights = find_lights_set(orientedgrid, {'1','2','3'})
+orienteddiffs = find_light_diffs(orientedlights)
+
+print(diffs)
+print(orienteddiffs)
+print(mydiffs)
+
+for y in range(len(orientedgrid)):
+    for x in range(len(orientedgrid[0])):
+        if orientedgrid[y][x] == '2026':
+            print(y,x)
+
+# light 1 in oriented grid is at 27,5; 2026 is at 10,28
+# light 1 in grid they said is at 47,30 so I need 10+20, 28+25 = 30, 53
